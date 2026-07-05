@@ -43,7 +43,7 @@ from urllib.error import HTTPError, URLError
 from datetime import datetime
 from base64 import b64decode
 import configparser
-
+import duckdb
 # ------------------------------- | LOAD DOTENV | -------------------------------
 
 from dotenv import load_dotenv
@@ -163,6 +163,9 @@ def proceso_enviar_correo():
     
     patron_busqueda = cfg.get("FilePattern")
     file_name, file_bytes = get_latest_attachment(patron_busqueda)
+    
+    con = duckdb.connect()
+
     
 
     if not file_name:
