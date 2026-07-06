@@ -157,7 +157,7 @@ def get_latest_attachment(file_pattern):
 # ======================
 
 def consultar(con, sql_query):
-    return con.execute(sql_query).fetchall()
+    return con.execute(sql_query)
 
 def generar_tabla_html(df, titulo):
     
@@ -215,7 +215,7 @@ def proceso_enviar_correo():
     FROM read_xlsx('{file_name}')
     """)
     
-    registros_xlsx = consultar(con,"SELECT COUNT(*) as Registros FROM datos")[0][0]
+    registros_xlsx = consultar(con,"SELECT COUNT(*) as Registros FROM datos").fetchone()[0]
     contenido=""
 
     if registros_xlsx > 0:
