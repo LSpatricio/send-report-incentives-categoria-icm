@@ -159,6 +159,41 @@ def get_latest_attachment(file_pattern):
 def consultar(con, sql_query):
     return con.execute(sql_query).fetchall()
 
+def generar_tabla_html(con, df, titulo):
+    
+    encabezados = "".join(
+        f"<th style='font-weight: bold; border: 1px solid #000;padding: 2px 7px;white-space: nowrap; vertical-align: bottom;'>{col}</th>"
+        for col in df.columns
+    )
+
+    filas = ""
+
+    for _, row in df.iterrows():
+        filas += "<tr>"
+
+        for valor in row:
+            filas += f"<td style='border: 1px solid #000;padding: 2px 7px;;white-space: nowrap; vertical-align: bottom;'>{valor}</td>"
+
+        filas += "</tr>"
+
+    return f"""
+    <table style=' border-collapse: collapse;margin: 0 0 18px 0;'>
+        <thead>
+            <tr>
+                <th style='background: #83CAEB;text-align: center;font-weight: bold; border: 1px solid #000;padding: 2px 7px;white-space: nowrap; vertical-align: middle;' colspan="{len(df.columns)}">
+                    {titulo}
+                </th>
+            </tr>
+            <tr>
+                {encabezados}
+            </tr>
+        </thead>
+
+        <tbody>
+            {filas}
+        </tbody>
+    </table>
+    """
 # ======================
 # PROCESO DE EJECUCIÓN
 # ======================
@@ -181,9 +216,58 @@ def proceso_enviar_correo():
     """)
     
     registros_xlsx = consultar(con,"SELECT COUNT(*) as Registros FROM datos")[0][0]
+    contenido=""
 
-    if registros_xlsx>0:
-        pass
+    if registros_xlsx > 0:
+    
+        html_resumen_total = generar_tabla_html(
+            con,
+            consultar("""
+        SELECT
+            Algoritmo,
+            Categoria,
+            CCNomina,
+            COUNT(*) AS Registros,
+        '$' || format('{:,.2f}', SUM(MontoEmpleadoPagar)) AS Total
+        FROM datos
+        GROUP BY Algoritmo, Categoria, CCNomina
+        """).df(),
+            "RESUMEN TOTAL"
+        )
+        
+        html_resumen_plaza = generar_tabla_html(
+            con,
+            consultar("""
+        SELECT
+            Plaza,
+            COUNT(*) AS Registros,
+        '$' || format('{:,.2f}', SUM(MontoEmpleadoPagar)) AS Total
+        FROM datos
+        GROUP BY Plaza
+        """).df(),
+            "RESUMEN POR PLAZA"
+        )
+
+        html_resumen_puesto = generar_tabla_html(
+            con,
+            consultar("""
+        SELECT
+            Puesto,
+            COUNT(*) AS Registros,
+        '$' || format('{:,.2f}', SUM(MontoEmpleadoPagar)) AS Total
+        FROM datos
+        GROUP BY Puesto
+        """).df(),
+            "RESUMEN POR PUESTO"
+        )
+
+        contenido = f"""
+                {html_resumen_total}
+                <br><br>
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr valign="top"><td style="padding-right:28px;">
+                {html_resumen_plaza} </td> <td>
+                {html_resumen_puesto}</td>        </tr>    </table>               
+            """
     else:
         pass
     
