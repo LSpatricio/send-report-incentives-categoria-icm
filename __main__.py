@@ -151,6 +151,14 @@ def get_latest_attachment(file_pattern):
         file_bytes = f.read()
         
     return file_name, file_bytes
+
+# ======================
+# METODO CONSULTA INFO DUCKDB
+# ======================
+
+def consultar(con, sql_query):
+    return con.execute(sql_query).fetchall()
+
 # ======================
 # PROCESO DE EJECUCIÓN
 # ======================
@@ -166,12 +174,20 @@ def proceso_enviar_correo():
     
     con = duckdb.connect()
     ##Lectura de archivo xlsx
-    con.execute("""
+    con.execute(f"""
     CREATE OR REPLACE VIEW datos AS
     SELECT *
-    FROM read_xlsx(?)
-    """, [file_name])
+    FROM read_xlsx('{file_name}')
+    """)
     
+    registros_xlsx = consultar(con,"SELECT COUNT(*) as Registros FROM datos")[0][0]
+
+    if registros_xlsx>0:
+        pass
+    else:
+        pass
+    
+
     if not file_name:
         print("[✘] Proceso cancelado: No hay archivo adjunto para enviar.")
         return
