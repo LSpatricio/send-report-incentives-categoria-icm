@@ -131,7 +131,7 @@ def send_mail(subject: str, body_html: str, to_list: list, cc_list: list = None,
 # PROCESO DE EJECUCIÓN
 # ======================
 def get_latest_attachment(file_pattern):
-    publication_dir =r"C:\Users\lpatricio\Documents\Proyectospython\sendReportIncentivesCategoria"
+    publication_dir = os.path.join("root", "Publication")
     
     # Usamos el patrón que viene del .ini
     search_pattern = os.path.join(publication_dir, file_pattern)
@@ -201,7 +201,7 @@ def proceso_enviar_correo():
     print("[i] Iniciando proceso de envío de correo...")
 
 
-    path_ini =r"C:\Users\lpatricio\Documents\Proyectospython\sendReportIncentivesCategoria\config_categoria.ini"
+    path_ini = os.path.join("root", "Script", "sendReportIncentives", "config_categoria.ini")
     cfg = load_mail_config_ini(path_ini)
     
     patron_busqueda = cfg.get("FilePattern")
