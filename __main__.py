@@ -165,9 +165,13 @@ def proceso_enviar_correo():
     file_name, file_bytes = get_latest_attachment(patron_busqueda)
     
     con = duckdb.connect()
-
+    ##Lectura de archivo xlsx
+    con.execute("""
+    CREATE OR REPLACE VIEW datos AS
+    SELECT *
+    FROM read_xlsx(?)
+    """, [file_name])
     
-
     if not file_name:
         print("[✘] Proceso cancelado: No hay archivo adjunto para enviar.")
         return
