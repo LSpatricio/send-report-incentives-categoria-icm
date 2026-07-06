@@ -131,7 +131,7 @@ def send_mail(subject: str, body_html: str, to_list: list, cc_list: list = None,
 # PROCESO DE EJECUCIÓN
 # ======================
 def get_latest_attachment(file_pattern):
-    publication_dir = os.path.join("root", "Publication")
+    publication_dir =r"C:\Users\lpatricio\Documents\Proyectospython\sendReportIncentivesCategoria"
     
     # Usamos el patrón que viene del .ini
     search_pattern = os.path.join(publication_dir, file_pattern)
@@ -159,7 +159,7 @@ def get_latest_attachment(file_pattern):
 def consultar(con, sql_query):
     return con.execute(sql_query).fetchall()
 
-def generar_tabla_html(con, df, titulo):
+def generar_tabla_html(df, titulo):
     
     encabezados = "".join(
         f"<th style='font-weight: bold; border: 1px solid #000;padding: 2px 7px;white-space: nowrap; vertical-align: bottom;'>{col}</th>"
@@ -201,7 +201,7 @@ def proceso_enviar_correo():
     print("[i] Iniciando proceso de envío de correo...")
 
 
-    path_ini = os.path.join("root", "Script", "sendReportIncentives", "config_categoria.ini")
+    path_ini =r"C:\Users\lpatricio\Documents\Proyectospython\sendReportIncentivesCategoria\config_categoria.ini"
     cfg = load_mail_config_ini(path_ini)
     
     patron_busqueda = cfg.get("FilePattern")
@@ -221,8 +221,7 @@ def proceso_enviar_correo():
     if registros_xlsx > 0:
     
         html_resumen_total = generar_tabla_html(
-            con,
-            consultar("""
+            consultar(con,"""
         SELECT
             Algoritmo,
             Categoria,
@@ -236,8 +235,7 @@ def proceso_enviar_correo():
         )
         
         html_resumen_plaza = generar_tabla_html(
-            con,
-            consultar("""
+            consultar(con,"""
         SELECT
             Plaza,
             COUNT(*) AS Registros,
@@ -249,8 +247,7 @@ def proceso_enviar_correo():
         )
 
         html_resumen_puesto = generar_tabla_html(
-            con,
-            consultar("""
+            consultar(con,"""
         SELECT
             Puesto,
             COUNT(*) AS Registros,
