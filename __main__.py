@@ -150,7 +150,7 @@ def get_latest_attachment(file_pattern):
     with open(latest_file, "rb") as f:
         file_bytes = f.read()
         
-    return file_name, file_bytes
+    return file_name, file_bytes, latest_file
 
 # ======================
 # METODO CONSULTA INFO DUCKDB
@@ -205,14 +205,14 @@ def proceso_enviar_correo():
     cfg = load_mail_config_ini(path_ini)
     
     patron_busqueda = cfg.get("FilePattern")
-    file_name, file_bytes = get_latest_attachment(patron_busqueda)
+    file_name, file_bytes, file_route = get_latest_attachment(patron_busqueda)
     
     con = duckdb.connect()
     ##Lectura de archivo xlsx
     con.execute(f"""
     CREATE OR REPLACE VIEW datos AS
     SELECT *
-    FROM read_xlsx('{file_name}')
+    FROM read_xlsx('{file_route}')
     """)
     
     registros_xlsx = consultar(con,"SELECT COUNT(*) as Registros FROM datos").fetchone()[0]
